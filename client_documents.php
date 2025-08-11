@@ -63,12 +63,7 @@ if (!$profile_image || !file_exists($profile_image)) {
                     <span>Messages</span>
                 </a>
             </li>
-            <li>
-                <a href="logout.php">
-                    <i class="fas fa-sign-out-alt"></i>
-                    <span>Logout</span>
-                </a>
-            </li>
+
         </ul>
     </div>
 
@@ -81,10 +76,28 @@ if (!$profile_image || !file_exists($profile_image)) {
                 <p>Generate and manage your document storage</p>
             </div>
             <div class="user-info">
-                <img src="<?= htmlspecialchars($profile_image) ?>" alt="Client" style="object-fit:cover;width:60px;height:60px;border-radius:50%;border:2px solid #1976d2;">
-                <div class="user-details">
-                    <h3><?php echo $_SESSION['client_name']; ?></h3>
-                    <p>Client</p>
+                <div class="topbar-notification">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge">0</span>
+                </div>
+                <div class="profile-dropdown" style="display: flex; align-items: center; gap: 12px;">
+                    <img src="<?= htmlspecialchars($profile_image) ?>" alt="Client" style="object-fit:cover;width:42px;height:42px;border-radius:50%;border:2px solid #1976d2;cursor:pointer;" onclick="toggleProfileDropdown()">
+                    <div class="user-details">
+                        <h3><?php echo $_SESSION['client_name']; ?></h3>
+                        <p>Client</p>
+                    </div>
+                    
+                    <!-- Profile Dropdown Menu -->
+                    <div class="profile-dropdown-content" id="profileDropdown">
+                        <a href="#" onclick="editProfile()">
+                            <i class="fas fa-user-edit"></i>
+                            Edit Profile
+                        </a>
+                        <a href="logout.php" class="logout">
+                            <i class="fas fa-sign-out-alt"></i>
+                            Logout
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
@@ -274,5 +287,35 @@ if (!$profile_image || !file_exists($profile_image)) {
             }
         }
     </style>
+    
+    <script>
+        // Profile Dropdown Functions
+        function toggleProfileDropdown() {
+            const dropdown = document.getElementById('profileDropdown');
+            dropdown.classList.toggle('show');
+        }
+        
+        function editProfile() {
+            document.getElementById('editProfileModal').style.display = 'block';
+            // Close dropdown when opening modal
+            document.getElementById('profileDropdown').classList.remove('show');
+        }
+
+        function closeEditProfileModal() {
+            document.getElementById('editProfileModal').style.display = 'none';
+        }
+        
+        // Close dropdown when clicking outside
+        window.onclick = function(event) {
+            if (!event.target.matches('img') && !event.target.closest('.profile-dropdown')) {
+                const dropdowns = document.getElementsByClassName('profile-dropdown-content');
+                for (let dropdown of dropdowns) {
+                    if (dropdown.classList.contains('show')) {
+                        dropdown.classList.remove('show');
+                    }
+                }
+            }
+        }
+    </script>
 </body>
 </html> 

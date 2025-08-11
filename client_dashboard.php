@@ -71,7 +71,6 @@ while ($row = $res->fetch_assoc()) {
             <li><a href="client_cases.php"><i class="fas fa-gavel"></i><span>My Cases</span></a></li>
             <li><a href="client_schedule.php"><i class="fas fa-calendar-alt"></i><span>My Schedule</span></a></li>
             <li><a href="client_messages.php"><i class="fas fa-envelope"></i><span>Messages</span></a></li>
-            <li><a href="logout.php"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a></li>
         </ul>
     </div>
     <div class="main-content">

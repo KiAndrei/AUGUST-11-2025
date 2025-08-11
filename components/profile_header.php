@@ -1,10 +1,12 @@
 <?php
-// Get user profile image
+// Get user profile image and email
 $user_id = $_SESSION['user_id'];
-$res = $conn->query("SELECT profile_image FROM user_form WHERE id=$user_id");
+$res = $conn->query("SELECT profile_image, email FROM user_form WHERE id=$user_id");
 $profile_image = '';
+$user_email = '';
 if ($res && $row = $res->fetch_assoc()) {
     $profile_image = $row['profile_image'];
+    $user_email = $row['email'];
 }
 if (!$profile_image || !file_exists($profile_image)) {
     $profile_image = 'assets/images/' . $_SESSION['user_type'] . '-avatar.png';
@@ -39,9 +41,9 @@ $user_title = ucfirst($_SESSION['user_type']);
     <div class="user-info" style="display: flex; align-items: center; gap: 20px;">
         <!-- Notifications Bell -->
         <div class="notifications-container" style="position: relative;">
-            <button id="notificationsBtn" style="background: none; border: none; font-size: 20px; color: #1976d2; cursor: pointer; padding: 8px; border-radius: 50%; transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='#f0f8ff'" onmouseout="this.style.backgroundColor='transparent'">
+            <button id="notificationsBtn" style="background: none; border: none; font-size: 20px; color: var(--primary-color); cursor: pointer; padding: 8px; transition: color 0.2s;" onmouseover="this.style.color='var(--accent-color)'" onmouseout="this.style.color='var(--primary-color)'">
                 <i class="fas fa-bell"></i>
-                <span id="notificationBadge" style="position: absolute; top: 0; right: 0; background: #dc3545; color: white; border-radius: 50%; width: 18px; height: 18px; font-size: 10px; display: flex; align-items: center; justify-content: center; display: none;">0</span>
+                <span id="notificationBadge" style="position: absolute; top: 0; right: 0; background: var(--primary-color); color: white; border-radius: 50%; width: 18px; height: 18px; font-size: 10px; display: flex; align-items: center; justify-content: center; display: none;">0</span>
             </button>
             
             <!-- Notifications Dropdown -->
@@ -58,23 +60,149 @@ $user_title = ucfirst($_SESSION['user_type']);
             </div>
         </div>
         
-        <!-- Profile Image Upload -->
-        <div style="display: flex; align-items: center; gap: 12px;">
-            <form action="upload_profile_image.php" method="POST" enctype="multipart/form-data" style="display: inline;">
-                <label for="profileUpload" style="cursor: pointer; position: relative;">
-                    <img src="<?= htmlspecialchars($profile_image) ?>" alt="<?= $user_title ?>" style="object-fit: cover; width: 50px; height: 50px; border-radius: 50%; border: 2px solid #1976d2; transition: opacity 0.2s;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">
-                    <div style="position: absolute; bottom: 0; right: 0; background: #1976d2; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 10px;">
-                        <i class="fas fa-camera"></i>
-                    </div>
-                    <input type="file" id="profileUpload" name="profile_image" style="display: none;" accept="image/*" onchange="this.form.submit()">
-                </label>
-            </form>
+        <!-- Profile Image with Dropdown -->
+        <div class="profile-dropdown" style="display: flex; align-items: center; gap: 12px;">
+            <img src="<?= htmlspecialchars($profile_image) ?>" alt="<?= $user_title ?>" style="object-fit: cover; width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--primary-color); cursor: pointer;" onclick="toggleProfileDropdown()">
             
             <div class="user-details">
-                <h3 style="margin: 0; font-size: 16px; color: #1a202c;"><?= htmlspecialchars($user_name) ?></h3>
-                <p style="margin: 0; font-size: 14px; color: #6b7280;"><?= $user_title ?></p>
+                <h3 style="margin: 0; font-size: 16px; color: var(--primary-color);"><?= htmlspecialchars($user_name) ?></h3>
+                <p style="margin: 0; font-size: 14px; color: var(--accent-color);"><?= $user_title ?></p>
+            </div>
+            
+            <!-- Profile Dropdown Menu -->
+            <div class="profile-dropdown-content" id="profileDropdown">
+                <a href="#" onclick="editProfile()">
+                    <i class="fas fa-user-edit"></i>
+                    Edit Profile
+                </a>
+                <a href="logout.php" class="logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Logout
+                </a>
             </div>
         </div>
+        
+        <!-- Edit Profile Modal -->
+        <div id="editProfileModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Edit Profile</h2>
+                    <span class="close" onclick="closeEditProfileModal()">&times;</span>
+                </div>
+                <div class="modal-body">
+                    <div class="profile-edit-container">
+                        <form method="POST" enctype="multipart/form-data" class="profile-form" id="editProfileForm">
+                            <div class="form-section">
+                                <h3>Profile Picture</h3>
+                                <div class="profile-image-section">
+                                    <img src="<?= htmlspecialchars($profile_image) ?>" alt="Current Profile" id="currentProfileImage" class="current-profile-image">
+                                    <div class="image-upload">
+                                        <label for="profile_image" class="upload-btn">
+                                            <i class="fas fa-camera"></i>
+                                            Change Photo
+                                        </label>
+                                        <input type="file" id="profile_image" name="profile_image" accept="image/*" style="display: none;" onchange="previewImage(this)">
+                                        <p class="upload-hint">JPG, PNG, or GIF. Max 5MB.</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-section">
+                                <h3>Personal Information</h3>
+                                <div class="form-group">
+                                    <label for="name">Full Name</label>
+                                    <input type="text" id="name" name="name" value="<?= htmlspecialchars($user_name) ?>" required>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="email">Email Address</label>
+                                    <input type="email" id="email" name="email" value="<?= htmlspecialchars($user_email ?? '') ?>" required>
+                                </div>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="button" class="btn btn-secondary" onclick="closeEditProfileModal()">Cancel</button>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save"></i>
+                                    Save Changes
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+        function toggleProfileDropdown() {
+            const dropdown = document.getElementById('profileDropdown');
+            dropdown.classList.toggle('show');
+        }
+        
+        function editProfile() {
+            document.getElementById('editProfileModal').style.display = 'block';
+            // Close dropdown when opening modal
+            document.getElementById('profileDropdown').classList.remove('show');
+        }
+
+        function closeEditProfileModal() {
+            document.getElementById('editProfileModal').style.display = 'none';
+        }
+        
+        // Close dropdown when clicking outside
+        window.onclick = function(event) {
+            if (!event.target.matches('img') && !event.target.closest('.profile-dropdown')) {
+                const dropdowns = document.getElementsByClassName('profile-dropdown-content');
+                for (let dropdown of dropdowns) {
+                    if (dropdown.classList.contains('show')) {
+                        dropdown.classList.remove('show');
+                    }
+                }
+            }
+            
+            // Close modal when clicking outside
+            if (event.target.classList.contains('modal')) {
+                closeEditProfileModal();
+            }
+        }
+
+        function previewImage(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('currentProfileImage').src = e.target.result;
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // Handle form submission
+        document.getElementById('editProfileForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            
+            fetch('update_profile.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Profile updated successfully!');
+                    closeEditProfileModal();
+                    // Refresh the page to show updated profile
+                    location.reload();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while updating the profile.');
+            });
+        });
+        </script>
     </div>
 </div>
 

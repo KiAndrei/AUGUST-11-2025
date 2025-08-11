@@ -6,10 +6,12 @@ if (!isset($_SESSION['client_name']) || $_SESSION['user_type'] !== 'client') {
 }
 require_once 'config.php';
 $client_id = $_SESSION['user_id'];
-$res = $conn->query("SELECT profile_image FROM user_form WHERE id=$client_id");
+$res = $conn->query("SELECT profile_image, email FROM user_form WHERE id=$client_id");
 $profile_image = '';
+$user_email = '';
 if ($res && $row = $res->fetch_assoc()) {
     $profile_image = $row['profile_image'];
+    $user_email = $row['email'];
 }
 if (!$profile_image || !file_exists($profile_image)) {
     $profile_image = 'assets/images/client-avatar.png';
@@ -23,15 +25,7 @@ $result = $stmt->get_result();
 while ($row = $result->fetch_assoc()) {
     $cases[] = $row;
 }
-// Fetch recent cases for notification (last 10)
-$case_notifications = [];
-$notif_stmt = $conn->prepare("SELECT title, created_at FROM attorney_cases WHERE client_id=? ORDER BY created_at DESC LIMIT 10");
-$notif_stmt->bind_param('i', $client_id);
-$notif_stmt->execute();
-$notif_result = $notif_stmt->get_result();
-while ($row = $notif_result->fetch_assoc()) {
-    $case_notifications[] = $row;
-}
+
 // Mark all cases as read for this client
 $conn->query("UPDATE client_cases SET is_read=1 WHERE client_id=$client_id AND is_read=0");
 if (isset($_POST['action']) && $_POST['action'] === 'add_case') {
@@ -43,13 +37,7 @@ if (isset($_POST['action']) && $_POST['action'] === 'add_case') {
     echo $stmt->affected_rows > 0 ? 'success' : 'error';
     exit();
 }
-// Notification logic
-$new_cases = array_filter($cases, function($c) { return isset($c['is_read']) && $c['is_read'] == 0; });
-if (count($new_cases) > 0): ?>
-<div class="notification-area" style="background:#eaffea; border:1px solid #28a745; color:#28a745; margin-bottom:20px; border-radius:8px; padding:12px;">
-    <i class="fas fa-bell"></i> You have <?= count($new_cases) ?> new case<?= count($new_cases) > 1 ? 's' : '' ?> assigned by your attorney!
-</div>
-<?php endif; ?>
+
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -70,11 +58,10 @@ if (count($new_cases) > 0): ?>
         </div>
         <ul class="sidebar-menu">
             <li><a href="client_dashboard.php"><i class="fas fa-home"></i><span>Dashboard</span></a></li>
-            <li><a href="client_cases.php" class="active"><i class="fas fa-gavel"></i><span>My Cases</span></a></li>
             <li><a href="client_documents.php"><i class="fas fa-file-alt"></i><span>Document Generation</span></a></li>
+            <li><a href="client_cases.php" class="active"><i class="fas fa-gavel"></i><span>My Cases</span></a></li>
             <li><a href="client_schedule.php"><i class="fas fa-calendar-alt"></i><span>My Schedule</span></a></li>
             <li><a href="client_messages.php"><i class="fas fa-envelope"></i><span>Messages</span></a></li>
-            <li><a href="logout.php"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a></li>
         </ul>
     </div>
 
@@ -86,35 +73,83 @@ if (count($new_cases) > 0): ?>
                 <p>Track your cases, status, and schedule</p>
             </div>
             <div class="user-info">
-                <img src="<?= htmlspecialchars($profile_image) ?>" alt="Client" style="object-fit:cover;width:60px;height:60px;border-radius:50%;border:2px solid #1976d2;">
-                <div class="user-details">
-                    <h3><?php echo $_SESSION['client_name']; ?></h3>
-                    <p>Client</p>
+                <div class="topbar-notification">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge">0</span>
                 </div>
+                <div class="profile-dropdown" style="display: flex; align-items: center; gap: 12px;">
+                    <img src="<?= htmlspecialchars($profile_image) ?>" alt="Client" style="object-fit:cover;width:42px;height:42px;border-radius:50%;border:2px solid #1976d2;cursor:pointer;" onclick="toggleProfileDropdown()">
+                    <div class="user-details">
+                        <h3><?php echo $_SESSION['client_name']; ?></h3>
+                        <p>Client</p>
+                    </div>
+                    
+                                <!-- Profile Dropdown Menu -->
+            <div class="profile-dropdown-content" id="profileDropdown">
+                <a href="#" onclick="editProfile()">
+                    <i class="fas fa-user-edit"></i>
+                    Edit Profile
+                </a>
+                <a href="logout.php" class="logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Logout
+                </a>
             </div>
         </div>
-        <div class="notification-area">
-            <div class="notification-header">
-                <i class="fas fa-bell"></i>
-                <span>Notifications</span>
-            </div>
-            <ul class="notification-list" id="notificationList">
-                <?php if (count($case_notifications) === 0): ?>
-                    <li>No notifications yet.</li>
-                <?php else: ?>
-                    <?php foreach ($case_notifications as $notif): ?>
-                        <li>
-                            <span class="notif-date"><?= htmlspecialchars($notif['created_at']) ?>:</span>
-                            You have a new case assigned by your attorney: <b><?= htmlspecialchars($notif['title']) ?></b>
-                        </li>
-                    <?php endforeach; ?>
-                <?php endif; ?>
-            </ul>
+    </div>
+</div>
+
+<!-- Edit Profile Modal -->
+<div id="editProfileModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Edit Profile</h2>
+            <span class="close" onclick="closeEditProfileModal()">&times;</span>
         </div>
+        <div class="modal-body">
+            <div class="profile-edit-container">
+                <form method="POST" enctype="multipart/form-data" class="profile-form" id="editProfileForm">
+                    <div class="form-section">
+                        <h3>Profile Picture</h3>
+                        <div class="profile-image-section">
+                            <img src="<?= htmlspecialchars($profile_image) ?>" alt="Current Profile" id="currentProfileImage" class="current-profile-image">
+                            <div class="image-upload">
+                                <label for="profile_image" class="upload-btn">
+                                    <i class="fas fa-camera"></i>
+                                    Change Photo
+                                </label>
+                                <input type="file" id="profile_image" name="profile_image" accept="image/*" style="display: none;" onchange="previewImage(this)">
+                                <p class="upload-hint">JPG, PNG, or GIF. Max 5MB.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>Personal Information</h3>
+                        <div class="form-group">
+                            <label for="name">Full Name</label>
+                            <input type="text" id="name" name="name" value="<?= htmlspecialchars($user_name) ?>" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="email">Email Address</label>
+                            <input type="email" id="email" name="email" value="<?= htmlspecialchars($user_email ?? '') ?>" required>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closeEditProfileModal()">Cancel</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i>
+                            Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
         <div class="cases-container">
-            <div class="cases-header">
-                <button class="btn btn-primary" onclick="openAddCaseModal()"><i class="fas fa-plus"></i> Add New Case</button>
-            </div>
             <table class="cases-table">
                 <thead>
                     <tr>
@@ -161,32 +196,7 @@ if (count($new_cases) > 0): ?>
                 </div>
             </div>
         </div>
-        <!-- Add Case Modal -->
-        <div class="modal" id="addCaseModal" style="display:none;">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h2>Add New Case</h2>
-                    <button class="close-modal" onclick="closeAddCaseModal()">&times;</button>
-                </div>
-                <div class="modal-body">
-                    <form id="addCaseForm">
-                        <div class="form-group">
-                            <label>Case Title</label>
-                            <input type="text" name="title" id="caseTitle" required>
-                        </div>
-                        <div class="form-group">
-                            <label>Description</label>
-                            <textarea name="description" id="caseDescription" required></textarea>
-                        </div>
-                        <div class="form-actions">
-                            <button type="button" class="btn btn-secondary" onclick="closeAddCaseModal()">Cancel</button>
-                            <button type="submit" class="btn btn-primary">Add Case</button>
-                        </div>
-                    </form>
-                    <div id="caseSuccessMsg" style="display:none; color:green; margin-top:10px;">Case added successfully!</div>
-                </div>
-            </div>
-        </div>
+
         <!-- Conversation Modal -->
         <div class="modal" id="conversationModal" style="display:none;">
             <div class="modal-content" style="max-width:600px;">
@@ -213,11 +223,6 @@ if (count($new_cases) > 0): ?>
         .status-badge { padding: 5px 10px; border-radius: 15px; font-size: 0.8rem; font-weight: 500; }
         .status-active { background: #28a745; color: white; }
         .btn-xs { font-size: 0.9em; padding: 4px 10px; margin-right: 4px; }
-        .notification-area { background: #fffbe6; border-radius: 10px; padding: 15px; margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
-        .notification-header { font-weight: 600; font-size: 1.1rem; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
-        .notification-list { list-style: none; padding: 0; margin: 0; }
-        .notification-list li { margin-bottom: 8px; font-size: 0.95rem; }
-        .notif-date { color: #b8860b; font-weight: 500; margin-right: 8px; }
         .timeline { border-left: 2px solid #28a745; padding-left: 15px; }
         .timeline-item { margin-bottom: 15px; }
         .timeline-item.new-case { background: #eaffea; border-left: 4px solid #28a745; border-radius: 6px; padding-left: 10px; }
@@ -276,6 +281,76 @@ if (count($new_cases) > 0): ?>
                     }
                 });
         }
+        
+        // Profile Dropdown Functions
+        function toggleProfileDropdown() {
+            const dropdown = document.getElementById('profileDropdown');
+            dropdown.classList.toggle('show');
+        }
+        
+        function editProfile() {
+            document.getElementById('editProfileModal').style.display = 'block';
+            // Close dropdown when opening modal
+            document.getElementById('profileDropdown').classList.remove('show');
+        }
+
+        function closeEditProfileModal() {
+            document.getElementById('editProfileModal').style.display = 'none';
+        }
+        
+        // Close dropdown when clicking outside
+        window.onclick = function(event) {
+            if (!event.target.matches('img') && !event.target.closest('.profile-dropdown')) {
+                const dropdowns = document.getElementsByClassName('profile-dropdown-content');
+                for (let dropdown of dropdowns) {
+                    if (dropdown.classList.contains('show')) {
+                        dropdown.classList.remove('show');
+                    }
+                }
+            }
+            
+            // Close modal when clicking outside
+            if (event.target.classList.contains('modal')) {
+                closeEditProfileModal();
+            }
+        }
+
+        function previewImage(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('currentProfileImage').src = e.target.result;
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // Handle form submission
+        document.getElementById('editProfileForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            
+            fetch('update_profile.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Profile updated successfully!');
+                    closeEditProfileModal();
+                    // Refresh the page to show updated profile
+                    location.reload();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while updating the profile.');
+            });
+        });
     </script>
 </body>
 </html> 

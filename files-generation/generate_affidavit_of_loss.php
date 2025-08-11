@@ -31,13 +31,13 @@ $html = <<<EOD
     <br/><br/><br/>
     
     <div style="margin-bottom:10px;">
-        REPUBLIC OF THE PHILIPPINES&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)<br/>
-        PROVINCE OF LAGUNA&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>S.S</b><br/>
-        CITY OF CABUYAO&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)<br/>
+        REPUBLIC OF THE PHILIPPINES)<br/>
+        &nbsp;&nbsp;&nbsp;PROVINCE OF LAGUNA;&nbsp;&nbsp;&nbsp;)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>S.S</b><br/>
+        &nbsp;&nbsp;&nbsp;CITY OF CABUYAO&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;)<br/>
     </div>
     
-    <br/>
-    <div style="text-align:center; font-size:12pt; font-weight:bold; margin:15px 0;">
+    <br/><br/><br/>
+    <div style="text-align:center; font-size:12pt; font-weight:bold; margin-top:-15px 0;">
         AFFIDAVIT OF LOSS
     </div>
     <br/>
@@ -52,41 +52,40 @@ $html = <<<EOD
     <br/>
     
     <div style="text-align:justify;">
-        1. &nbsp;&nbsp;That &nbsp;&nbsp;I &nbsp;&nbsp;am &nbsp;&nbsp;the &nbsp;&nbsp;true &nbsp;&nbsp;and &nbsp;&nbsp;lawful &nbsp;&nbsp;owner/possessor &nbsp;&nbsp;of<br/>
+        1. &nbsp;&nbsp;That I am the true and lawful owner/possessor of<br/>
         &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; _____________________________________________________________;
         <br/><br/>
         
         2. &nbsp;&nbsp;That unfortunately the said ________________ was lost under the following<br/>
-        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; circumstance:
-        <br/><br/>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; circumstance:<br/>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ________________________________________________________________<br/>
         &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ________________________________________________________________<br/>
         &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ________________________________________________________________<br/>
         &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ________________________________________________________________;
         <br/><br/>
         
-        3. &nbsp;&nbsp;That despite diligent searched , the same can no longer be restored to date;
+        3. &nbsp;&nbsp;That despite diligent search, the same can no longer be restored to date;
         <br/><br/>
         
         4. &nbsp;&nbsp;I am executing this affidavit to attest to the truth of the foregoing facts and<br/>
-        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; for &nbsp;&nbsp;whatever &nbsp;&nbsp;legal &nbsp;&nbsp;intents &nbsp;&nbsp;and &nbsp;&nbsp;purposes &nbsp;&nbsp;whatever &nbsp;&nbsp;legal &nbsp;&nbsp;intents &nbsp;&nbsp;and<br/>
-        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; purposes.
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; for whatever legal intents and purposes.
     </div>
     
-    <br/>
-    <div style="text-align:left; margin-bottom:10px;">
+    <br/><br/>
+    <div style="text-align:center; margin-bottom:10px;">
         AFFIANT FURTHER SAYETH NAUGHT.
     </div>
     
     <br/>
     <div style="text-align:justify; margin-bottom:15px;">
-        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;IN &nbsp;&nbsp;WITNESS &nbsp;&nbsp;WHEREOF, &nbsp;&nbsp;I &nbsp;&nbsp;have &nbsp;&nbsp;hereunto &nbsp;&nbsp;set &nbsp;&nbsp;my &nbsp;&nbsp;hand &nbsp;&nbsp;this<br/>
+        IN WITNESS WHEREOF, I have hereunto set my hand this<br/>
         _________________, in the City of Cabuyao, Laguna.
     </div>
     
     <br/><br/>
     <div style="text-align:center; margin:15px 0;">
         _______________________<br/>
-        <i>AFFIANT</i>
+        <b>AFFIANT</b>
     </div>
     
     <br/>
